@@ -15,6 +15,9 @@ namespace ProcGenItemKit;
 /// </remarks>
 public static class ItemFusion
 {
+    // The first use of any kit type prints the liveness marker.
+    static ItemFusion() => KitLive.Announce();
+
     /// <summary>
     /// Fuses two items into one of <paramref name="resultTier"/>.
     /// </summary>

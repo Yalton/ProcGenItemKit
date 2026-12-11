@@ -19,6 +19,9 @@ namespace ProcGenItemKit;
 /// </remarks>
 public sealed class NameComposer
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public NameComposer() => KitLive.Announce();
+
     private readonly Dictionary<string, List<string>> _adjectivesByAction = new();
     private readonly Dictionary<string, List<string>> _nounsByTier = new();
     private readonly List<string> _fallbackNouns = new();

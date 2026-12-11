@@ -1,0 +1,21 @@
+name: ProcGenItemKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Procedural items: weighted trigger/condition/action affixes, quality tiers, names, fusion."
+replaces:
+  - "randomly generated items with affixes"
+  - "rarity or quality tiers for loot"
+  - "generated item names from affixes"
+  - "fusing or combining two items into one"
+  - "seeded, reproducible loot rolls"
+install: "git submodule add git@repo.billbert.co:artifactory/ProcGenItemKit.git addons/ProcGenItemKit"
+setup: []
+entry:
+  - "ItemRoller.Roll"
+  - "NameComposer.Compose"
+  - "ItemFusion"
+  - "IRollSource"
+liveness: "[ProcGenItemKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../ProcGenItemKit.demo -- --smoke"

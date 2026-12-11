@@ -15,8 +15,9 @@ Dependency-free, and Godot-free in fact — nothing here has `using Godot`.
 | `ItemRoller.cs` | `ItemRoller` — the roll itself. |
 | `NameComposer.cs` | Builds a readable name from the rolled content. |
 | `ItemFusion.cs` | Combines two rolled items into one. |
+| `KitLive.cs` | Prints the `[ProcGenItemKit] live` marker once per process. |
 
-No `Log.cs`: nothing here logs.
+No `Log.cs`: the only output is the one-time liveness marker.
 
 ## The idea
 
@@ -36,25 +37,57 @@ perks or ship parts.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/ProcGenItemKit.git addons/ProcGenItemKit
+git submodule add git@repo.billbert.co:artifactory/ProcGenItemKit.git addons/ProcGenItemKit
 ```
 
-Or copy the folder into `res://addons/ProcGenItemKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/ProcGenItemKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/ProcGenItemKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Wrap your random source once, then build a roller
+and a name composer from your own affix lists:
+
+```csharp
+using Godot;
+using ProcGenItemKit;
+
+public partial class LootForge : Node
+{
+    private sealed class GodotRolls : IRollSource
+    {
+        private readonly RandomNumberGenerator _rng = new();
+        public int NextInt(int min, int max) => _rng.RandiRange(min, max);
+        public float NextFloat(float min, float max) => _rng.RandfRange(min, max);
+    }
+
+    private readonly GodotRolls _rolls = new();
+    private readonly ItemRoller _roller = new(   // prints "[ProcGenItemKit] live" once
+        new[] { new TriggerDef("on_hit", PowerMultiplier: 2f, Weight: 10) },
+        new[] { new ConditionDef("while_low_health", Weight: 10, PowerMultiplier: 1.5f) },
+        new[] { new ActionDef("ignite", Weight: 10) });
+    private readonly NameComposer _names = new NameComposer()
+        .AddAdjectives("ignite", "Scorching")
+        .AddNouns("rare", "Module");
+
+    public void Forge()
+    {
+        var item = _roller.Roll(new QualityTier("rare", MinValue: 2f, MaxValue: 5f, MinAffixes: 1, MaxAffixes: 1), _rolls);
+        GD.Print(_names.Compose(item, _rolls));
+    }
+}
+```
+
+Running the game prints `[ProcGenItemKit] live` once, when the first kit object
+is created or `ItemFusion` is first used. The kit has no Godot dependency, so it
+writes the marker with `System.Console.WriteLine`, which lands on the same
+stdout as `GD.Print`.
 
 ## Setup
 
-Copy/clone the folder to `res://addons/ProcGenItemKit/`. No autoload, no scene.
+Install the submodule (see Install). No autoload, no scene.
 
 Wrap your generator once:
 

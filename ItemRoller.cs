@@ -31,6 +31,7 @@ public sealed class ItemRoller
         IReadOnlyList<ActionDef> actions,
         RollSettings settings = default)
     {
+        KitLive.Announce();
         _triggers = triggers ?? throw new ArgumentNullException(nameof(triggers));
         _conditions = conditions ?? throw new ArgumentNullException(nameof(conditions));
         _actions = actions ?? throw new ArgumentNullException(nameof(actions));
